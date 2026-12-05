@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="YOUnini" />
+  <title>YOUnini — المنظومة العالمية المتكاملة</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://jsdelivr.net"></script>
+</head>
+<body>
+  <div id="youniniToast" class="younini-toast"></div>
+  <div id="globalBroadcastBar" class="global-broadcast-bar"></div>
+
+  <!-- 1. شاشة الدخول والتسجيل -->
+  <section id="screen-auth" class="auth-screen">
+    <div class="auth-geo-card">
+      <div class="auth-brand-header">
+        <span class="pulse-orb-live"></span>
+        <h1 class="auth-logo-text">YOUnini</h1>
+        <span id="authOwnerEmblem"></span>
+      </div>
+      <p class="auth-subtitle">المنظومة الاجتماعية والتجارية والقيادية المتكاملة</p>
+      <div class="auth-switch-tabs">
+        <button id="tabBtnLogin" class="geo-tab-btn active" onclick="switchAuthMode('login')">تسجيل الدخول</button>
+        <button id="tabBtnRegister" class="geo-tab-btn" onclick="switchAuthMode('register')">إنشاء حساب</button>
+      </div>
+      <form id="formLogin" onsubmit="event.preventDefault(); executeLogin();">
+        <input id="loginIdentifier" type="text" class="geo-input" placeholder="البريد الإلكتروني أو اسم المستخدم (@1)" required />
+        <input id="loginPassword" type="password" class="geo-input" placeholder="كلمة المرور" required />
+        <button id="btnSubmitLogin" type="submit" class="geo-primary-btn">دخول فوري للمنصة</button>
+      </form>
+      <form id="formRegister" class="hidden" onsubmit="event.preventDefault(); executeRegister();">
+        <input id="regFullName" type="text" class="geo-input" placeholder="الاسم الكامل" required />
+        <input id="regUsername" type="text" class="geo-input" placeholder="اسم المستخدم (إنجليزي بدون مسافات)" required />
+        <input id="regEmail" type="email" class="geo-input" placeholder="البريد الإلكتروني" required />
+        <input id="regPassword" type="password" class="geo-input" placeholder="كلمة المرور (6 أحرف فأكثر)" required />
+        <button id="btnSubmitRegister" type="submit" class="geo-primary-btn">تأسيس الحساب الآن</button>
+      </form>
+      <div class="auth-footer-links">
+        <button type="button" class="link-subtle-btn" onclick="enterGuestPreview()">تصفح المنصة كزائر للمعاينة</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. الشريط العلوي المتكامل -->
+  <header id="mainTopHeader" class="sovereign-top-bar hidden">
+    <div class="brand-trigger" onclick="handleBrandSecretPress()" title="YOUnini">
+      <span class="pulse-orb-live"></span>
+      <span class="brand-wordmark">YOUnini</span>
+      <span id="headerUserBadge"></span>
+    </div>
+    <div class="top-controls-cluster">
+      <button class="geo-hdr-btn wallet-pill" onclick="openWalletModal()" title="محفظة الجواهر">
+        <span>💎</span>
+        <span id="hdrGemsCount">0</span>
+      </button>
+      <button class="geo-hdr-btn" onclick="openLiveRoomsModal()" title="غرف البث الحي">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+      </button>
+      <button class="geo-hdr-btn report-alert-btn" onclick="openReportModal('general', '')" title="تقديم بلاغ">
+        <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </button>
+      <button class="geo-hdr-btn" onclick="openNotificationsModal()" title="الإشعارات">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span id="hdrNotifBadge" class="counter-pip hidden">0</span>
+      </button>
+      <button class="geo-hdr-btn" onclick="openSettingsModal()" title="الإعدادات">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- لافتة التثبيت -->
+  <div id="universalInstallBanner" class="install-banner hidden">
+    <div class="install-banner-info">
+      <strong>📲 ثبّت تطبيق YOUnini</strong>
+      <span id="installBannerText">أضف المنصة لشاشتك الرئيسية لتعمل كتطبيق مستقل</span>
+    </div>
+    <div class="install-banner-actions">
+      <button class="geo-chip-btn active" onclick="triggerUniversalInstall()">تثبيت الآن</button>
+      <button class="geo-chip-btn" onclick="dismissInstallBanner()">✕</button>
+    </div>
+  </div>
+
+  <!-- 3. الواجهات الخمس -->
+  <main id="appMainContainer">
+    <section id="view-home" class="app-view active">
+      <div id="storiesBar" class="stories-carousel"></div>
+      <div class="sub-filter-bar">
+        <div class="filter-pills">
+          <button id="feedBtnForYou" class="geo-chip-btn active" onclick="setHomeFeedFilter('foryou')">لك ✨</button>
+          <button id="feedBtnFollowing" class="geo-chip-btn" onclick="setHomeFeedFilter('following')">تتابعهم</button>
+          <button id="feedBtnMarket" class="geo-chip-btn" onclick="setHomeFeedFilter('market')">المتجر 🛍️</button>
+        </div>
+        <button class="geo-chip-btn radar-pill" onclick="openRadarModal()">📡 الرادار</button>
+      </div>
+      <div id="homePostsList"></div>
+    </section>
+
+    <section id="view-explore" class="app-view">
+      <div class="section-pad">
+        <input id="exploreSearchBox" type="search" class="geo-input" placeholder="ابحث عن عضو (@username)، فيلق، أو منشور..." oninput="handleExploreFilter(this.value)" />
+        <div class="filter-pills scroll-x">
+          <button id="expBtnAll" class="geo-chip-btn active" onclick="setExploreTab('all')">الكل</button>
+          <button id="expBtnLegions" class="geo-chip-btn" onclick="setExploreTab('legions')">الفيالق الـ 12 🛡️</button>
+          <button id="expBtnUsers" class="geo-chip-btn" onclick="setExploreTab('users')">الأعضاء</button>
+          <button id="expBtnVideos" class="geo-chip-btn" onclick="setExploreTab('videos')">فيديو</button>
+          <button id="expBtnProducts" class="geo-chip-btn" onclick="setExploreTab('products')">منتجات</button>
+        </div>
+      </div>
+      <div id="exploreDynamicContent"></div>
+    </section>
+
+    <section id="view-reels" class="app-view">
+      <div id="reelsViewport" class="reels-snap-container"></div>
+    </section>
+
+    <section id="view-chat" class="app-view">
+      <div class="section-pad">
+        <div class="row-between mb-8">
+          <h2 class="section-heading">المحادثات والطلبات</h2>
+          <button class="geo-chip-btn active" onclick="openCreateGroupModal()">+ مجموعة جديدة</button>
+        </div>
+        <input id="chatSearchBox" type="search" class="geo-input" placeholder="ابحث في الرسائل والأعضاء..." oninput="renderChatOverview()" />
+        <div class="filter-pills scroll-x">
+          <button id="chatTabPrimary" class="geo-chip-btn active" onclick="setChatTab('primary')">الأساسية</button>
+          <button id="chatTabGroups" class="geo-chip-btn" onclick="setChatTab('groups')">المجموعات</button>
+          <button id="chatTabRequests" class="geo-chip-btn" onclick="setChatTab('requests')">الطلبات</button>
+          <button id="chatTabSaved" class="geo-chip-btn" onclick="setChatTab('saved')">المحفوظة ⭐</button>
+        </div>
+      </div>
+      <div id="chatOverviewList"></div>
+    </section>
+
+    <section id="view-profile" class="app-view">
+      <div id="profileStageContainer"></div>
+    </section>
+  </main>
+
+  <!-- 4. الشريط السفلي -->
+  <nav id="mainBottomNav" class="sovereign-bottom-nav hidden">
+    <button id="navHome" class="geo-nav-btn active" onclick="switchMainView('home')">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    </button>
+    <button id="navExplore" class="geo-nav-btn" onclick="switchMainView('explore')">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+    <button id="navCreate" class="geo-nav-btn" onclick="openUploadModal('post')">
+      <span class="geo-plus-diamond">+</span>
+    </button>
+    <button id="navReels" class="geo-nav-btn" onclick="switchMainView('reels')">
+      <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+    </button>
+    <button id="navChat" class="geo-nav-btn" onclick="switchMainView('chat')">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </button>
+    <button id="navProfile" class="geo-nav-btn" onclick="openMyProfileView()">
+      <img id="navUserAvatar" class="nav-avatar-hex" src="https://dicebear.com" alt="me" />
+    </button>
+  </nav>
+
+  <div id="modalUpload" class="modal-backdrop">
+    <div class="modal-geo-card">
+      <div class="row-between mb-10"><h3 class="modal-title">إنشاء محتوى جديد</h3><button class="geo-chip-btn" onclick="closeModal('modalUpload')">✕</button></div>
+      <div class="filter-pills mb-10">
+        <button id="upModePost" class="geo-chip-btn active" onclick="setUploadMode('post')">منشور / ريلز</button>
+        <button id="upModeStory" class="geo-chip-btn" onclick="setUploadMode('story')">قصة (24س)</button>
+        <button id="upModeProduct" class="geo-chip-btn" onclick="setUploadMode('product')">منتج 🛍️</button>
+      </div>
+      <input id="uploadFileInput" type="file" accept="image/*,video/*" class="geo-input" onchange="previewUploadMedia(event)" />
+      <div id="uploadPreviewWrap" class="upload-preview-box hidden">
+        <img id="uploadImgPreview" class="hidden" alt="" /><video id="uploadVidPreview" class="hidden" controls></video>
+        <div id="uploadStickerTag" class="sticker-preview-tag"></div>
+      </div>
+      <div class="filter-pills scroll-x mb-8">
+        <button class="geo-chip-btn" onclick="applyUploadFilter('none')">عادي</button>
+        <button class="geo-chip-btn" onclick="applyUploadFilter('contrast(1.22) saturate(1.3)')">حيوي ✨</button>
+        <button class="geo-chip-btn" onclick="applyUploadFilter('grayscale(1)')">أحادي</button>
+        <button class="geo-chip-btn" onclick="setUploadSticker('🔥')">🔥</button>
+        <button class="geo-chip-btn" onclick="setUploadSticker('💎')">💎</button>
+        <button class="geo-chip-btn" onclick="setUploadSticker('')">مسح</button>
+      </div>
+      <textarea id="uploadCaptionInput" rows="3" class="geo-input" placeholder="اكتب وصفاً..."></textarea>
+      <div id="uploadProductFields" class="hidden">
+        <input id="uploadProductPrice" type="number" class="geo-input" placeholder="السعر بالجواهر 💎" />
+        <input id="uploadProductCategory" type="text" class="geo-input" placeholder="التصنيف" />
+      </div>
+      <button id="btnPublishContent" class="geo-primary-btn" onclick="submitNewContent()">نشر الآن 🚀</button>
+    </div>
+  </div>
+
+  <div id="modalComments" class="modal-backdrop">
+    <div class="modal-geo-card">
+      <div class="row-between mb-10"><h3 class="modal-title">التعليقات</h3><button class="geo-chip-btn" onclick="closeModal('modalComments')">✕</button></div>
+      <div id="commentsListContainer" class="scroll-list-box mb-10"></div>
+      <div class="row-gap-6">
+        <input id="commentTextInput" type="text" class="geo-input mb-0" placeholder="أضف تعليقاً..." />
+        <button class="geo-primary-btn w-auto px-16" onclick="postNewComment()">إرسال</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalChatRoom" class="modal-backdrop full-sheet">
+    <div class="chat-room-shell">
+      <div class="chat-room-header">
+        <div class="row-gap-8">
+          <button class="geo-chip-btn" onclick="closeChatRoom()">→</button>
+          <img id="roomPartnerAvatar" class="avatar-34" src="" alt="" />
+          <div><div id="roomPartnerTitle" class="font-bold text-sm">محادثة</div><div class="text-xs green-txt">متصل</div></div>
+        </div>
+        <div class="row-gap-6">
+          <button class="geo-hdr-btn" onclick="triggerRoomCall('audio')">📞</button>
+          <button class="geo-hdr-btn" onclick="triggerRoomCall('video')">📹</button>
+        </div>
+      </div>
+      <div id="roomReplyBar" class="reply-banner hidden"><span id="roomReplyText"></span><button onclick="clearRoomReply()">✕</button></div>
+      <div id="roomMessagesStream" class="chat-messages-area"></div>
+      <div class="chat-input-dock">
+        <button class="geo-hdr-btn" onclick="document.getElementById('roomFileInput').click()">📎</button>
+        <input id="roomFileInput" type="file" accept="image/*,video/*,audio/*" class="hidden" onchange="handleRoomMediaUpload(event)" />
+        <button id="btnVoiceRecord" class="geo-hdr-btn" onclick="toggleVoiceRecording()">🎙️</button>
+        <button class="geo-hdr-btn" onclick="sendGemsInRoom()">💎</button>
+        <input id="roomMsgInput" type="text" class="geo-input mb-0 flex-1" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter')sendRoomTextMessage()" />
+        <button class="geo-primary-btn w-auto px-16" onclick="sendRoomTextMessage()">إرسال</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalCreateGroup" class="modal-backdrop">
+    <div class="modal-geo-card">
+      <div class="row-between mb-10"><h3 class="modal-title">تأسيس مجموعة</h3><button class="geo-chip-btn" onclick="closeModal('modalCreateGroup')">✕</button></div>
+      <input id="groupTitleInput" type="text" class="geo-input" placeholder="اسم المجموعة" />
+      <input id="groupMembersInput" type="text" class="geo-input" placeholder="الأعضاء (مثال: @1, @ali)" />
+      <button class="geo-primary-btn" onclick="createNewGroup()">إنشاء</button>
+    </div>
+  </div>
+
+  <div id="modalReport" class="modal-backdrop">
+    <div class="modal-geo-card">
+      <div class="row-between mb-10"><h3 class="modal-title crimson-txt">🚨 مركز البلاغات الأمنية</h3><button class="geo-chip-btn" onclick="closeModal('modalReport')">✕</button></div>
+      <select id="reportCategorySelect" class="geo-input">
+        <option value="مخالفة شروط الاستخدام">مخالفة شروط الاستخدام والمحتوى</option>
+        <option value="انتحال شخصية أو احتيال">انتحال شخصية أو احتيال</option>
+        <option value="سبام أو نشاط مشبوه">سبام أو سلوك مشبوه</option>
+      </select>
+      <textarea id="reportReasonInput" rows="3" class="geo-input" placeholder="تفاصيل البلاغ..."></textarea>
+      <div class="terms-box"><strong>شروط الاستخدام وسياسة الخصوصية:</strong><p>تُعالج جميع البلاغات بسرية تامة وتُرفع مباشرة لغرفة القيادة السيادية.</p></div>
+      <button class="geo-primary-btn crimson-bg mt-8" onclick="submitSecurityReport()">إرسال البلاغ</button>
+    </div>
+  </div>
+
+  <div id="modalNotifications" class="modal-backdrop">
+    <div class="modal-geo-card">
+      <div class="row-between mb-10"><h3 class="modal-title">الإشعارات</h3><button class="geo-chip-btn" onclick="closeModal('modalNotifications')">✕</button></div>
+      <div id="notificationsListContainer" class="scroll-list-box"></div>
+    </div>
+  </div>
+
+  <div id="modalSettings" class="modal-backdrop">
+    <div class="modal-geo-card">
+      <div class="row-between mb-10"><h3 class="modal-title">⚙️ الإعدادات والأمان</h3><button class="geo-chip-btn" onclick="closeModal('modalSettings')">✕</button></div>
+      <label class="field-lbl">الصورة الشخصية</label><input id="setAvatarFile" type="file" accept="image/*" class="geo-input" />
+      <label class="field-lbl">صورة الغلاف</label><input id="setCoverFile" type="file" accept="image/*" class="geo-input" />
+      <input id="setDisplayName" type="text" class="geo-input" placeholder="الاسم المعروض" />
+      <textarea id="setBioText" rows="2" class="geo-input" placeholder="النبذة الشخصية"></textarea>
+      <div class="mb-10"><span class="field-lbl">لون السمة:</span>
+        <div class="row-gap-8 mt-4">
+          <button class="swatch-btn" style="background:#38bdf8" onclick="previewThemeColor('#38bdf8')"></button>
+          <button class="swatch-btn" style="background:#10b981" onclick="previewThemeColor('#10b981')"></button>
+          <button class="swatch-btn" style="background:#a855f7" onclick="previewThemeColor('#a855f7')"></button>
+          <button class="swatch-btn" style="background:#DC143C" onclick="previewThemeColor('#DC143C')"></button>
+        </div>
+      </div>
+      <label class="check-row"><input id="setGhostMode" type="checkbox" /> وضع الشبح 👻</label>
+      <label class="check-row"><input id="setPrivateAccount" type="checkbox" /> حساب خاص 🔒</label>
+      <button class="geo-primary-btn mt-8" onclick="saveAllSettings()">حفظ الإعدادات</button>
+      <button class="geo-chip-btn w-full mt-8 py-10" onclick="triggerUniversalInstall()">📲 تثبيت التطبيق</button>
+      <button class="geo-primary-btn crimson-bg mt-8" onclick="executeLogout()">تسجيل الخروج</button>
+    </div>
+  </div>
+
+  <div id="modalWallet" class="modal-backdrop">
+    <div class="modal-geo-card">
+      <div class="row-between mb-10"><h3 class="modal-title">💎 محفظة الجواهر</h3><button class="geo-chip-btn" onclick="closeModal('modalWallet')">✕</button></div>
+      <div class="wallet-hero-box"><span class="text-xs muted-txt">رصيدك المتاح</span><strong id="walletBalanceVal" class="wallet-big-num">0 💎</strong></div>
+      <input id="transferTargetUser" type="text" class="geo-input" placeholder="معرّف المستلم (@username)" />
+      <input id="transferAmountInput" type="number" class="geo-input" placeholder="الكمية" />
+      <button class="geo-primary-btn" onclick="submitGemsTransfer()">تحويل فوري</button>
+      <button class="geo-chip-btn active w-full mt-8 py-10" onclick="claimDailyGems()">🎁 50 💎 مكافأة يومية</button>
+    </div>
+  </div>
+
+  <div id="modalRadar" class="modal-backdrop">
+    <div class="modal-geo-card">
+      <div class="row-between mb-10"><h3 class="modal-title">📡 رادار القرب</h3><button class="geo-chip-btn" onclick="closeModal('modalRadar')">✕</button></div>
+      <div class="radar-scanner-disc"><div class="radar-beam"></div><span>📡</span></div>
+      <button class="geo-chip-btn active w-full mb-10 py-8" onclick="scanNearbyUsers()">مسح المحيط</button>
+      <div id="radarUsersList" class="scroll-list-box"></div>
+    </div>
+  </div>
+
+  <div id="modalLiveRooms" class="modal-backdrop">
+    <div class="modal-geo-card">
+      <div class="row-between mb-10"><h3 class="modal-title">🎙️ غرف البث الحي</h3><button class="geo-chip-btn" onclick="closeModal('modalLiveRooms')">✕</button></div>
+      <div class="row-gap-6 mb-10">
+        <input id="newLiveTitleInput" type="text" class="geo-input mb-0 flex-1" placeholder="عنوان البث..." />
+        <button class="geo-primary-btn w-auto px-16" onclick="startNewLiveRoom()">بث الآن</button>
+      </div>
+      <div id="activeLiveRoomsList" class="scroll-list-box"></div>
+    </div>
+  </div>
+
+  <div id="modalActiveLiveStage" class="modal-backdrop full-sheet">
+    <div class="chat-room-shell live-stage-bg">
+      <div class="chat-room-header">
+        <div><span class="live-pill-tag">LIVE</span><strong id="liveStageTitle" class="mr-6">بث مباشر</strong></div>
+        <button class="geo-chip-btn crimson-txt" onclick="leaveOrEndLiveRoom()">خروج</button>
+      </div>
+      <div id="liveVideoStageBox" class="live-center-stage">
+        <video id="liveLocalVideo" autoplay playsinline muted class="hidden"></video>
+        <div id="liveHostName" class="font-bold">المضيف</div>
+        <div class="row-gap-8 mt-10">
+          <button class="geo-chip-btn" onclick="toggleLiveCamera()">📹 الكاميرا</button>
+          <button class="geo-chip-btn" onclick="sendLiveReaction('❤️')">❤️</button>
+          <button class="geo-chip-btn" onclick="sendLiveReaction('💎')">💎</button>
+        </div>
+      </div>
+      <div id="liveChatFeed" class="live-chat-scroll"></div>
+      <div class="chat-input-dock">
+        <input id="liveCommentInput" type="text" class="geo-input mb-0 flex-1" placeholder="شارك في البث..." />
+        <button class="geo-primary-btn w-auto px-16" onclick="sendLiveChatComment()">إرسال</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalStoryViewer" class="modal-backdrop full-sheet black-bg">
+    <div class="story-viewer-shell">
+      <div class="story-top-overlay">
+        <div class="row-gap-8"><img id="storyAuthorAvatar" class="avatar-34" src="" alt="" /><div><div id="storyAuthorName" class="font-bold text-sm"></div><div id="storyTimeLabel" class="text-xs muted-txt"></div></div></div>
+        <button class="geo-chip-btn" onclick="closeStoryViewer()">✕</button>
+      </div>
+      <div class="story-media-center"><img id="storyImgEl" class="hidden" alt="" /><video id="storyVidEl" class="hidden" autoplay playsinline controls></video></div>
+      <div id="storyCaptionBar" class="story-bottom-caption"></div>
+    </div>
+  </div>
+
+  <section id="sovereignCommandRoom" class="command-room-fortress hidden">
+    <div class="cmd-top-header">
+      <div><h2 class="cmd-main-title">🛡️ الغرفة القيادية والاستخباراتية العليا</h2><span class="cmd-sub-badge">جلسة المالك المطلقة (@1)</span></div>
+      <button class="geo-chip-btn crimson-bg" onclick="closeSovereignCommandRoom()">إغلاق الغرفة ✕</button>
+    </div>
+    <div class="cmd-radar-hero">
+      <div id="cmdBpmOrb" class="heartbeat-orb">74 BPM</div>
+      <h3>💓 نبض المنظومة الحي والرادار الاستخباراتي</h3>
+      <button id="btnToggleCmdHeartbeat" class="geo-primary-btn crimson-bg w-auto px-20 mt-10" onclick="toggleCommandHeartbeat()">🔊 تشغيل / إيقاف صوت النبض</button>
+    </div>
+    <div id="sovActiveModuleView" class="sov-module-container"></div>
+  </section>
+
+  <script src="security-core.js"></script>
+  <script src="social-engine.js"></script>
+  <script src="reels-market.js"></script>
+  <script src="chat-live.js"></script>
+  <script src="sovereign-command.js"></script>
+  <script src="pwa-manifest.js"></script>
+</body>
+</html>
